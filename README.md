@@ -38,6 +38,10 @@ For database records, `addBehavior('TheMusicDev/CommentAnything.Commentable', ['
 - `perHour` comments per IP address and per email address
 - The confirmation link works `confirmDays` days; unconfirmed comments are deleted after that, when the next comment is sent. The delete link does not expire and erases the text, name, address and IP hash
 
+## Counting
+
+After sending, a guest lands on `/comments/check-email/{type}/{key}`; after confirming, on `/comments/confirmed/{type}/{key}`. Page statistics can count both per thing. Every other page of the plugin sets the `noAnalytics` view variable, which the app's layout should honor.
+
 ## CSRF and caching
 
 The form is plain HTML with no CSRF token, so the page carrying it can be cached and sets no cookie. For the same reason a signed-in user (the `user` setting) is trusted only on a same-origin post (`Sec-Fetch-Site`). Emailed links only show a button; nothing changes on a GET.
