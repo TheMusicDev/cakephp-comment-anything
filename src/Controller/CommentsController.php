@@ -27,8 +27,9 @@ class CommentsController extends AppController
     {
         parent::beforeRender($event);
         $this->response = $this->response->withHeader('X-Robots-Tag', 'noindex');
-        // Some of these addresses hold a private token.
-        $this->set('noAnalytics', true);
+        // Some of these addresses hold a private token. Only the two that count comments are measured.
+        $counted = in_array($this->request->getParam('action'), ['checkEmail', 'confirmed'], true);
+        $this->set('noAnalytics', !$counted);
     }
 
     /**
@@ -58,7 +59,9 @@ class CommentsController extends AppController
                 $user,
             );
             if ($errors === []) {
-                return $this->redirect($user === null ? ['_name' => 'comments.check-email'] : $subject['url']);
+                $checkEmail = ['_name' => 'comments.check-email', 'type' => $type, 'key' => $key];
+
+                return $this->redirect($user === null ? $checkEmail : $subject['url']);
             }
         }
         $this->set(compact('type', 'key', 'subject', 'parent', 'errors'));
@@ -67,25 +70,46 @@ class CommentsController extends AppController
     }
 
     /**
+     * @param string $type Kind of thing.
+     * @param string $key Which one.
      * @return void
      */
-    public function checkEmail(): void
+    public function checkEmail(string $type, string $key): void
     {
+        $this->set('subject', Subjects::find($type, $key) ?? throw new NotFoundException());
+    }
+
+    /**
+     * @param string $type Kind of thing.
+     * @param string $key Which one.
+     * @return void
+     */
+    public function confirmed(string $type, string $key): void
+    {
+        $this->set('subject', Subjects::find($type, $key) ?? throw new NotFoundException());
+        $this->set('holdAll', (bool)Configure::read('CommentAnything.holdAll'));
     }
 
     /**
      * @param string $token From the email.
-     * @return void
+     * @return \Cake\Http\Response|null
      */
-    public function confirm(string $token): void
+    public function confirm(string $token): ?Response
     {
         $comment = $this->byToken($token);
         $days = (int)Configure::read('CommentAnything.confirmDays');
         if ($comment->state === Comment::UNCONFIRMED && $comment->created < DateTime::now()->subDays($days)) {
             throw new NotFoundException();
         }
-        if ($this->request->is('post')) {
+        // Only the first press moves on, so a comment is counted once.
+        if ($this->request->is('post') && $comment->state === Comment::UNCONFIRMED) {
             (new Intake())->confirm($comment);
+
+            return $this->redirect([
+                '_name' => 'comments.confirmed',
+                'type' => $comment->foreign_type,
+                'key' => $comment->foreign_key,
+            ])?->withHeader('Referrer-Policy', 'no-referrer');
         }
 
         $done = $comment->state !== Comment::UNCONFIRMED;
@@ -99,6 +123,8 @@ class CommentsController extends AppController
             },
             $done ? null : 'Confirm comment',
         );
+
+        return null;
     }
 
     /**

@@ -21,7 +21,12 @@ return static function (RouteBuilder $routes): void {
             $open->connect('/new/{type}/{key}', $to('add'), ['_name' => 'comments.add'])
                 ->setPatterns(['type' => '[a-z0-9_-]+', 'key' => '[A-Za-z0-9_-]+'])
                 ->setPass(['type', 'key']);
-            $open->connect('/check-email', $to('checkEmail'), ['_name' => 'comments.check-email']);
+            // The thing is in the address, so page statistics count comments sent and confirmed on each.
+            foreach (['check-email' => 'checkEmail', 'confirmed' => 'confirmed'] as $path => $action) {
+                $open->connect("/$path/{type}/{key}", $to($action), ['_name' => "comments.$path"])
+                    ->setPatterns(['type' => '[a-z0-9_-]+', 'key' => '[A-Za-z0-9_-]+'])
+                    ->setPass(['type', 'key']);
+            }
         });
         // The pages behind the links in the email.
         $builder->scope('/', static function (RouteBuilder $private) use ($apply, $to): void {
