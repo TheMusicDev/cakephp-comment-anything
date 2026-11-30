@@ -1,0 +1,24 @@
+{
+    "name": "themusicdev/cakephp-comment-anything",
+    "description": "Comments on anything for CakePHP: threads, email confirmation, moderation",
+    "type": "cakephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "cakephp/cakephp": "^5.3",
+        "cakephp/migrations": "^5.0"
+    },
+    "suggest": {
+        "dereuromark/cakephp-queue": "To send the mail from a queue worker (the `queue` setting)."
+    },
+    "autoload": {
+        "psr-4": {
+            "TheMusicDev\\CommentAnything\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TheMusicDev\\CommentAnything\\Test\\": "tests/"
+        }
+    }
+}
