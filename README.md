@@ -40,7 +40,16 @@ For database records, `addBehavior('TheMusicDev/CommentAnything.Commentable', ['
 
 ## Counting
 
-After sending, a guest lands on `/comments/check-email/{type}/{key}`; after confirming, on `/comments/confirmed/{type}/{key}`. Page statistics can count both per thing. Every other page of the plugin sets the `noAnalytics` view variable, which the app's layout should honor.
+After sending, a guest lands on `/comments/check-email/{type}/{key}`; after confirming, on `/comments/confirmed/{type}/{key}`. Page statistics can count both per thing.
+
+**Warning: your layout must honor `noAnalytics`.** The confirm and delete pages carry the commenter's token in their address, and anyone holding that token can confirm or erase the comment. Every page of the plugin other than the two above sets the `noAnalytics` view variable. The plugin only sets it: your layout has to skip all analytics and other third-party tracking scripts when it is true, or those scripts will receive the token.
+
+With `themusicdev/analytics`, that means both calls:
+
+```php
+<?= $this->get('noAnalytics') ? '' : $this->Analytics->head() ?>
+<?= $this->get('noAnalytics') ? '' : $this->Analytics->bodyEnd() ?>
+```
 
 ## CSRF and caching
 
