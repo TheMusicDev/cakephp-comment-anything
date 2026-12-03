@@ -1,0 +1,21 @@
+# Test database for the plugin's own test suite (MariaDB, like production; never sqlite).
+# Port 3308 and database `comments_test`, shared with the other plugins' rigs: only one plugin's
+# test stack runs at a time. Override with DATABASE_TEST_URL.
+#   docker compose up -d --wait dbtest && composer test
+services:
+  dbtest:
+    image: mariadb:11.8
+    environment:
+      MYSQL_DATABASE: comments_test
+      MYSQL_USER: comments
+      MYSQL_PASSWORD: comments
+      MYSQL_ROOT_PASSWORD: comments
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    tmpfs:
+      - /var/lib/mysql

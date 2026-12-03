@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace TheMusicDev\CommentAnything\Controller;
 
-use App\Controller\AppController;
+use Cake\Controller\Controller;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
@@ -11,13 +11,14 @@ use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use TheMusicDev\CommentAnything\Intake;
 use TheMusicDev\CommentAnything\Model\Entity\Comment;
+use TheMusicDev\CommentAnything\Model\Table\CommentsTable;
 use TheMusicDev\CommentAnything\Subjects;
 
 /**
  * The comment and reply form on its own page, and the pages behind the links in
  * the email. Those only show a button: mail scanners open links.
  */
-class CommentsController extends AppController
+class CommentsController extends Controller
 {
     /**
      * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event.
@@ -25,7 +26,6 @@ class CommentsController extends AppController
      */
     public function beforeRender(EventInterface $event): void
     {
-        parent::beforeRender($event);
         $this->response = $this->response->withHeader('X-Robots-Tag', 'noindex');
         // Some of these addresses hold a private token. Only the two that count comments are measured.
         $counted = in_array($this->request->getParam('action'), ['checkEmail', 'confirmed'], true);
@@ -194,7 +194,7 @@ class CommentsController extends AppController
     /**
      * @return \TheMusicDev\CommentAnything\Model\Table\CommentsTable
      */
-    private function comments()
+    private function comments(): CommentsTable
     {
         /** @var \TheMusicDev\CommentAnything\Model\Table\CommentsTable $table */
         $table = $this->fetchTable('TheMusicDev/CommentAnything.Comments');

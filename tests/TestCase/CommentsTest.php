@@ -64,8 +64,10 @@ class CommentsTest extends TestCase
         $this->comment('first', null);
         $table = $this->fetchTable('Things', ['className' => 'Cake\ORM\Table', 'table' => 'comments']);
         $table->addBehavior('TheMusicDev/CommentAnything.Commentable', ['type' => 'thing', 'field' => 'slug']);
+        /** @var \TheMusicDev\CommentAnything\Model\Behavior\CommentableBehavior $behavior */
+        $behavior = $table->getBehavior('Commentable');
 
-        $thread = $table->getBehavior('Commentable')->commentThread($table->newEntity(['slug' => 'a'], ['validate' => false])->set('slug', 'a'));
+        $thread = $behavior->commentThread($table->newEntity(['slug' => 'a'], ['validate' => false])->set('slug', 'a'));
         $this->assertSame('first', $thread[0]->body);
     }
 
