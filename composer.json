@@ -14,7 +14,10 @@
         "phpstan/phpstan": "^2",
         "phpunit/phpunit": "^11.5.3 || ^12.1.3 || ^13.0",
         "phpstan/extension-installer": "^1.4",
-        "cakedc/cakephp-phpstan": "^4.3"
+        "cakedc/cakephp-phpstan": "^4.3",
+        "captainhook/captainhook": "^5.29",
+        "captainhook/plugin-composer": "^5.3",
+        "ramsey/conventional-commits": "^1.7"
     },
     "suggest": {
         "cakephp/migrations": "Needed to create the comments table (bin/cake migrations migrate -p TheMusicDev/CommentAnything)",
@@ -46,7 +49,8 @@
         "allow-plugins": {
             "cakephp/plugin-installer": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "captainhook/plugin-composer": true
         },
         "sort-packages": true
     }
