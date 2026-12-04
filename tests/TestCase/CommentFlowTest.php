@@ -95,9 +95,9 @@ class CommentFlowTest extends TestCase
         $this->enableCsrfToken();
         $this->post("/comments/delete/$token");
         $this->assertResponseContains('Your comment is deleted');
-        $row = $this->row();
-        $this->assertSame('removed', $row->state);
-        $this->assertSame(['', '', ''], [$row->name, $row->get('email'), $row->body]);
+        $row = $this->rawRow() ?? self::fail('The comment disappeared.');
+        $this->assertSame('removed', $row['state']);
+        $this->assertSame(['', '', ''], [$row['name'], $row['email'], $row['body']]);
     }
 
     public function testSpamGetsTheSameAnswerAndNoMail(): void
@@ -139,7 +139,7 @@ class CommentFlowTest extends TestCase
         $this->get(self::BASE . '/' . $this->token());
         $this->assertResponseCode(404);
         $this->post(self::SEND, $this->form(['email' => 'next@example.test']));
-        $this->assertSame(['next@example.test'], array_map(fn($row) => $row->get('email'), $this->rows()));
+        $this->assertSame(['next@example.test'], array_column($this->rawRows(), 'email'));
     }
 
     public function testNothingTakesCommentsButAKnownThing(): void
@@ -206,16 +206,41 @@ class CommentFlowTest extends TestCase
     }
 
     /**
-     * The token is hidden on the entity, like from a template; read it straight off the row.
+     * The full first row, hidden fields included. The entity hides `email`, `token` and `ip_hash` from every
+     * serialization, on purpose; this is the one place tests read them, so they need not remember ->get().
      *
+     * @return array<string, mixed>|null
+     */
+    private function rawRow(): ?array
+    {
+        /** @var array<string, mixed>|null $row */
+        $row = $this->comments()->find()->enableHydration(false)->orderBy('id')->first();
+
+        return $row ?? null;
+    }
+
+    /**
+     * Every row, hidden fields included. See rawRow().
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function rawRows(): array
+    {
+        /** @var array<int, array<string, mixed>> $rows */
+        $rows = $this->comments()->find()->enableHydration(false)->orderBy('id')->all()->toList();
+
+        return $rows;
+    }
+
+    /**
      * @return string
      */
     private function token(): string
     {
-        /** @var \TheMusicDev\CommentAnything\Model\Entity\Comment $first */
-        $first = $this->comments()->find()->orderBy('id')->firstOrFail();
+        $row = $this->rawRow() ?? self::fail('No comment was saved.');
+        $this->assertArrayHasKey('token', $row);
 
-        return (string)$first->get('token');
+        return (string)$row['token'];
     }
 
     /**
@@ -229,21 +254,6 @@ class CommentFlowTest extends TestCase
         $first = $this->comments()->find()->orderBy('id')->firstOrFail();
 
         return $first;
-    }
-
-    /**
-     * @return list<\TheMusicDev\CommentAnything\Model\Entity\Comment>
-     */
-    private function rows(): array
-    {
-        $rows = [];
-        foreach ($this->comments()->find()->orderBy('id')->all() as $comment) {
-            if ($comment instanceof Comment) {
-                $rows[] = $comment;
-            }
-        }
-
-        return $rows;
     }
 
     private function deleteAll(): void
